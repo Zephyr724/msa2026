@@ -1,10 +1,11 @@
-# Prompt 116 — Mobile Responsive Closure Implementation Task
+# Prompt 118 — Mobile Responsive Closure Implementation Task
 
 ## Source
 
 Detailed implementation task for Slice 47, written by the implementation
 owner after the product owner approved the contract
-(`specs/implementation/47-mobile-responsive-closure.md`) and asked for the
+(`specs/implementation/47-mobile-responsive-closure.md`, prompt record
+`specs/ai/prompts/117-mobile-responsive-closure.md`) and asked for the
 concrete task document required by the repository workflow. Incorporates the
 P0 measured baseline taken on 2026-08-08 (Playwright, four widths, three
 identities, all primary routes; 61 screenshots in `/tmp/slice47-baseline/`).
