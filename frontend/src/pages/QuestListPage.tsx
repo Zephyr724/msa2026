@@ -359,9 +359,9 @@ export default function QuestListPage() {
         </div>
 
         {isLoading && (
-          <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3" aria-live="polite">
             {Array.from({ length: 6 }).map((_, index) => (
-              <div className="skeleton h-[30rem] rounded-[1.35rem]" key={index} />
+              <div className="skeleton h-72 rounded-[1.35rem] min-[31rem]:h-[30rem]" key={index} />
             ))}
           </div>
         )}
@@ -417,7 +417,7 @@ export default function QuestListPage() {
                 </div>
               </section>
             ) : (
-              <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                 {data.items.map((quest) => (
                   <QuestCard
                     highlightLabel={questDiscoveryHighlight(quest)}
