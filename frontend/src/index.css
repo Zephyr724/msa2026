@@ -90,6 +90,9 @@
   body {
     min-width: 320px;
     margin: 0;
+    /* Clip stray horizontal overflow without creating a scroll container,
+       so sticky/fixed positioning keeps working. */
+    overflow-x: clip;
     background: var(--color-base-200);
     color: var(--color-base-content);
     font-family:

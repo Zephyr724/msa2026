@@ -76,13 +76,13 @@ export default function SocialPostDetailPage() {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-base-100 md:grid md:place-items-center md:bg-black/50 md:p-6">
       {postQuery.isPending && (
-        <div aria-label="Loading post" className="grid min-h-screen place-items-center md:min-h-0">
+        <div aria-label="Loading post" className="grid min-h-dvh place-items-center md:min-h-0">
           <span className="loading loading-spinner loading-lg text-primary" />
         </div>
       )}
 
       {postQuery.isError && (
-        <section className="mx-auto grid min-h-screen max-w-lg place-content-center px-6 text-center md:min-h-0 md:rounded-3xl md:bg-base-100 md:p-12">
+        <section className="mx-auto grid min-h-dvh max-w-lg place-content-center px-6 text-center md:min-h-0 md:rounded-3xl md:bg-base-100 md:p-12">
           <MessageCircle aria-hidden="true" className="mx-auto size-12 text-primary" />
           <h1 className="mt-4 text-2xl">This post is not available.</h1>
           <p className="mt-2 text-muted-content">It may be private, deleted, or the link may be incorrect.</p>
@@ -91,7 +91,7 @@ export default function SocialPostDetailPage() {
       )}
 
       {post && (
-        <article className="relative min-h-screen w-full bg-base-100 md:grid md:h-[min(90vh,860px)] md:min-h-0 md:max-w-7xl md:grid-cols-[minmax(0,1.35fr)_minmax(22rem,0.8fr)] md:overflow-hidden md:rounded-3xl md:shadow-2xl">
+        <article className="relative min-h-dvh w-full bg-base-100 md:grid md:h-[min(90vh,860px)] md:min-h-0 md:max-w-7xl md:grid-cols-[minmax(0,1.35fr)_minmax(22rem,0.8fr)] md:overflow-hidden md:rounded-3xl md:shadow-2xl">
           <button
             aria-label="Close post"
             className="btn btn-circle btn-sm absolute left-3 top-3 z-20 border-white/30 bg-black/60 text-white hover:bg-black/80 md:left-4 md:top-4 md:btn-md"

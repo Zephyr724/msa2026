@@ -42,7 +42,7 @@ export default function OrganizerQuestCreatePage() {
   if (forbidden) return <ManagementForbidden questSpecific />;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-base-200 py-10 sm:py-14">
+    <div className="min-h-[calc(100dvh-4rem)] bg-base-200 py-10 sm:py-14">
     <main className="kiwi-page max-w-4xl">
       <Link className="btn btn-ghost btn-sm mb-5 rounded-full" to="/organizer/quests">
         <ArrowLeft aria-hidden="true" className="size-4" />

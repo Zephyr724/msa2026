@@ -77,7 +77,7 @@ export default function LeaderboardPage() {
   }, [profile.data, profile.isSuccess, searchParams]);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] overflow-x-hidden bg-base-200 py-8">
+    <div className="min-h-[calc(100dvh-4rem)] overflow-x-hidden bg-base-200 py-8">
       <main className="kiwi-page max-w-[56.25rem]">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -508,7 +508,7 @@ function PodiumColumn({
 
   return (
     <article
-      className={`flex w-28 shrink-0 flex-col items-center gap-2 text-center sm:w-32 ${
+      className={`flex w-24 shrink-0 flex-col items-center gap-2 text-center sm:w-32 ${
         isCurrent ? 'rounded-2xl bg-primary/6 pt-2 ring-2 ring-primary/55' : ''
       }`}
     >

@@ -80,7 +80,7 @@ export function CoordinatePicker({
             <Map
               center={position}
               defaultZoom={12}
-              gestureHandling="greedy"
+              gestureHandling="cooperative"
               mapId={mapId}
               onClick={(event) => {
                 const point = event.detail.latLng;

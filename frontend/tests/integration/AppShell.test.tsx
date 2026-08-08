@@ -177,6 +177,40 @@ describe('App shell', () => {
     expect(container.querySelector('[data-nav-trophy]')).not.toBeInTheDocument();
   });
 
+  it('portals the member bottom navigation to the document body with all items', async () => {
+    stubSessionFetch(sessionWith(['Member']));
+    render(<App />);
+
+    const nav = await screen.findByRole('navigation', { name: 'Member navigation' });
+    // Slice 47: the bottom navigation is portalled to document.body so no
+    // page-level ancestor can ever unpin or clip it.
+    expect(nav.parentElement).toBe(document.body);
+    const items = within(nav).getAllByRole('link');
+    expect(items.map((link) => link.getAttribute('href'))).toEqual([
+      '/quests',
+      '/community',
+      '/my-quests',
+      '/passport',
+      '/leaderboard',
+    ]);
+  });
+
+  it('portals the guest bottom navigation to the document body with a visible sign-in entry', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 401 })));
+    render(<App />);
+
+    const nav = await screen.findByRole('navigation', { name: 'Public navigation' });
+    expect(nav.parentElement).toBe(document.body);
+    const items = within(nav).getAllByRole('link');
+    expect(items.map((link) => link.getAttribute('href'))).toEqual([
+      '/quests',
+      '/community',
+      '/leaderboard',
+    ]);
+    // Slice 47: guests keep a mobile-visible icon-only Sign-in affordance.
+    expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
   it('serves the leaderboard route publicly without a login redirect', async () => {
     vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL): Promise<Response> => {
       const url = String(input);

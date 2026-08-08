@@ -133,7 +133,7 @@ export default function QuestDetailPage() {
   ].join(' · ');
 
   return (
-    <div className="relative isolate min-h-[calc(100vh-4rem)] bg-base-200">
+    <div className="relative isolate min-h-[calc(100dvh-4rem)] bg-base-200">
       {verified && (
         <div
           aria-hidden="true"
@@ -505,7 +505,7 @@ function Snapshot({ label, value }: { label: string; value: string }) {
 
 function QuestDetailSkeleton() {
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-base-200" aria-live="polite">
+    <main className="min-h-[calc(100dvh-4rem)] bg-base-200" aria-live="polite">
       <div className="skeleton h-[22rem] w-full rounded-none sm:h-[29rem]" />
       <div className="kiwi-page grid gap-8 py-8 lg:grid-cols-[1fr_19rem]">
         <div>
@@ -528,7 +528,7 @@ function StatePage({
   title: string;
 }) {
   return (
-    <main className="grid min-h-[calc(100vh-4rem)] place-items-center bg-base-200 px-4 py-16 text-center">
+    <main className="grid min-h-[calc(100dvh-4rem)] place-items-center bg-base-200 px-4 py-16 text-center">
       <div className="kiwi-panel max-w-lg p-8 sm:p-10">
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-secondary text-primary">
           <CheckCircle2 aria-hidden="true" className="size-6" />

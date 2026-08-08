@@ -79,7 +79,7 @@ export default function CommunityPage() {
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-base-100 pb-28">
+    <div className="min-h-[calc(100dvh-4rem)] bg-base-100 pb-28">
       <header className="border-b border-base-300/70 bg-base-100">
         <div className="kiwi-page-wide py-4 sm:py-9">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">

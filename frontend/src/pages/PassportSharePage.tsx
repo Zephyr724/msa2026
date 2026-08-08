@@ -193,7 +193,7 @@ export default function PassportSharePage() {
   const failed = progression.isError || passport.isError;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] overflow-x-hidden bg-base-200 py-8">
+    <div className="min-h-[calc(100dvh-4rem)] overflow-x-hidden bg-base-200 py-8">
       <main className="kiwi-page">
         <Link className="btn btn-ghost btn-sm -ml-3 mb-5" to="/passport">
           <ArrowLeft aria-hidden="true" className="size-4" /> Back to Passport

@@ -37,12 +37,12 @@ export default function QuestCard({
   return (
     <Link
       aria-label={quest.title}
-      className="group block h-full rounded-[1.25rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      className="group @container block h-full rounded-[1.25rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
       to={`/quests/${quest.id}`}
     >
       <article className="kiwi-card-hover flex h-full flex-col overflow-visible rounded-[1.25rem] border border-base-300 bg-base-100">
         <div className="relative">
-          <figure className="h-44 overflow-hidden rounded-t-[1.2rem] bg-base-200">
+          <figure className="h-28 overflow-hidden rounded-t-[1.2rem] bg-base-200 @[14rem]:h-44">
             <QuestImage
               alt={quest.coverImage?.altText}
               category={quest.category}
@@ -61,24 +61,24 @@ export default function QuestCard({
             <Sparkles aria-hidden="true" className="size-3.5" />
             {quest.xpAward} XP
           </span>
-          <span className="absolute -bottom-5 left-4 z-20 drop-shadow-md">
+          <span className="absolute -bottom-4 left-3 z-20 drop-shadow-md @[14rem]:-bottom-5 @[14rem]:left-4">
             <CategoryEmblem category={quest.category} />
           </span>
         </div>
 
-        <div className="flex flex-1 flex-col px-4 pb-4 pt-7">
+        <div className="flex flex-1 flex-col px-3 pb-3 pt-6 @[14rem]:px-4 @[14rem]:pb-4 @[14rem]:pt-7">
           <span className={`mb-2 w-fit rounded-full border px-2.5 py-1 text-[0.68rem] font-extrabold uppercase tracking-[0.08em] ${category.softTone}`}>
             {category.label}
           </span>
-          <h3 className="kiwi-display text-lg leading-tight transition-colors group-hover:text-primary">
+          <h3 className="kiwi-display line-clamp-2 text-base leading-tight transition-colors group-hover:text-primary @[14rem]:line-clamp-none @[14rem]:text-lg">
             {quest.title}
           </h3>
-          <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-content">
+          <p className="mt-1 hidden text-sm leading-relaxed text-muted-content @[14rem]:line-clamp-2">
             {quest.description}
           </p>
 
           <dl className="mt-3 grid gap-1.5 text-xs text-muted-content">
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="hidden min-w-0 items-center gap-2 @[14rem]:flex">
               <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-primary" />
               {quest.startAtUtc ? (
                 <time className="truncate" dateTime={quest.startAtUtc}>
@@ -101,13 +101,13 @@ export default function QuestCard({
               {DIFFICULTY_LABELS[quest.difficulty]}
             </span>
             {quest.registrationMode && (
-              <span className={`rounded-full border px-2.5 py-1 font-bold ${REGISTRATION_TONES[quest.registrationMode]}`}>
+              <span className={`hidden rounded-full border px-2.5 py-1 font-bold @[14rem]:inline ${REGISTRATION_TONES[quest.registrationMode]}`}>
                 {REGISTRATION_LABELS[quest.registrationMode]}
               </span>
             )}
           </div>
 
-          <div className="mt-auto pt-4">
+          <div className="mt-auto hidden pt-4 @[14rem]:block">
             <div className="flex items-center justify-between border-t border-base-300 pt-3">
               <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${SOURCE_TONES[quest.sourceType]}`}>
                 {SOURCE_LABELS[quest.sourceType]}

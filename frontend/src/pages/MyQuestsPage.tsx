@@ -197,7 +197,7 @@ export default function MyQuestsPage() {
   const dataError = participations.isError || claims.isError || passport.isError;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-base-200 py-8">
+    <div className="min-h-[calc(100dvh-4rem)] bg-base-200 py-8">
       <main className="kiwi-page">
         <header>
           <p className="kiwi-stat-label">Your next steps</p>

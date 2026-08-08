@@ -52,7 +52,7 @@ export default function OrganizerQuestListPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-base-200 py-10 sm:py-14">
+    <div className="min-h-[calc(100dvh-4rem)] bg-base-200 py-10 sm:py-14">
     <main className="kiwi-page">
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

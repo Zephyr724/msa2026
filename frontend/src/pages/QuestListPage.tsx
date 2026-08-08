@@ -156,7 +156,7 @@ export default function QuestListPage() {
   ].filter(Boolean).length;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-base-200 py-8">
+    <div className="min-h-[calc(100dvh-4rem)] bg-base-200 py-8">
       <main className="kiwi-page">
         <header className="max-w-2xl">
           <h1 className="kiwi-page-heading">Discover eco quests</h1>
@@ -167,7 +167,7 @@ export default function QuestListPage() {
 
         <section aria-label="Quest discovery controls" className="mt-7">
           <form
-            className="grid grid-cols-[1fr_auto] gap-3 sm:grid-cols-[1fr_auto_auto_auto]"
+            className="grid grid-cols-[1fr_auto_auto] gap-3 sm:grid-cols-[1fr_auto_auto_auto]"
             onSubmit={(event) => event.preventDefault()}
           >
             <label className="input input-bordered flex h-11 w-full items-center gap-3 rounded-[0.875rem] bg-base-100">
@@ -359,9 +359,9 @@ export default function QuestListPage() {
         </div>
 
         {isLoading && (
-          <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3" aria-live="polite">
             {Array.from({ length: 6 }).map((_, index) => (
-              <div className="skeleton h-[30rem] rounded-[1.35rem]" key={index} />
+              <div className="skeleton h-72 rounded-[1.35rem] min-[31rem]:h-[30rem]" key={index} />
             ))}
           </div>
         )}
@@ -417,7 +417,7 @@ export default function QuestListPage() {
                 </div>
               </section>
             ) : (
-              <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                 {data.items.map((quest) => (
                   <QuestCard
                     highlightLabel={questDiscoveryHighlight(quest)}

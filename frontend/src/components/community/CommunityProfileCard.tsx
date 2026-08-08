@@ -77,15 +77,15 @@ export default function CommunityProfileCard() {
           <Save className="size-4" /> Save
         </button>
       </div>
-      <label className="label mt-3 cursor-pointer justify-start gap-3">
+      <label className="label mt-3 cursor-pointer items-start justify-start gap-3">
         <input
           checked={show}
-          className="toggle toggle-primary"
+          className="toggle toggle-primary shrink-0"
           disabled={!regionId}
           onChange={(event) => setShow(event.target.checked)}
           type="checkbox"
         />
-        <span>Show my community on my private Passport</span>
+        <span className="min-w-0 flex-1 whitespace-normal leading-snug">Show my community on my private Passport</span>
       </label>
       {cooldown && (
         <p className="mt-2 text-sm text-warning">

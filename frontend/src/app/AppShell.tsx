@@ -22,6 +22,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import BrandMark from '../components/BrandMark.tsx';
 import PlayerStatusCapsule, {
   RewardPreviewStatusCapsule,
@@ -91,7 +92,7 @@ function AppShellContent() {
   }
 
   return (
-    <div className="min-h-screen bg-base-200 text-base-content">
+    <div className="min-h-dvh bg-base-200 text-base-content">
       <a
         className="sr-only z-[100] rounded-lg bg-base-100 px-4 py-2 focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         href="#main-content"
@@ -215,11 +216,11 @@ function AppShellContent() {
               <>
                 <Link
                   aria-label="Sign in"
-                  className="btn btn-ghost btn-sm hidden gap-2 sm:inline-flex"
+                  className="btn btn-ghost btn-sm btn-square gap-2 sm:w-auto sm:px-3"
                   to="/login"
                 >
                   <LogIn aria-hidden="true" className="size-4" />
-                  Sign in
+                  <span className="hidden sm:inline">Sign in</span>
                 </Link>
                 <Link
                   className={`btn btn-primary btn-sm rounded-full px-4 ${
@@ -255,10 +256,10 @@ function AppShellContent() {
         <Outlet />
       </main>
 
-      {!auth.isPending && (
+      {!auth.isPending && createPortal(
         <nav
           aria-label={auth.data ? 'Member navigation' : 'Public navigation'}
-          className={`fixed inset-x-0 bottom-0 z-40 grid border-t border-base-300 bg-base-100 px-2 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-12px_35px_rgba(24,48,38,0.08)] md:hidden ${
+          className={`fixed inset-x-0 bottom-0 z-40 grid transform-gpu border-t border-base-300 bg-base-100 px-2 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-12px_35px_rgba(24,48,38,0.08)] md:hidden ${
             auth.data ? 'grid-cols-5' : 'grid-cols-3'
           }`}
         >
@@ -276,7 +277,8 @@ function AppShellContent() {
               <span className="truncate">{label}</span>
             </NavLink>
           ))}
-        </nav>
+        </nav>,
+        document.body,
       )}
     </div>
   );
@@ -289,7 +291,7 @@ function SoundToggle() {
     <button
       aria-label={label}
       aria-pressed={muted}
-      className="btn btn-ghost btn-sm btn-square"
+      className="btn btn-ghost btn-sm btn-square hidden sm:inline-flex"
       data-no-click-sound
       onClick={() => {
         const nextMuted = !muted;
