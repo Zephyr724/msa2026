@@ -30,6 +30,13 @@
   Leaderboard podium columns are narrower on mobile; the QuestList control
   row keeps the view toggle on the first row below `sm`; guest Home stat
   tiles use smaller mobile padding/label.
+- **Unsaved-changes alert overflow (follow-up fix).** The QuestForm blocker
+  alert no longer lets the "Leave page" button escape the alert box on
+  narrow viewports: daisyUI 5's `.alert` grid-column layout is overridden
+  with `flex flex-col items-stretch gap-3 sm:flex-row sm:items-center`, the
+  text block uses `min-w-0 flex-1`, and the button row uses `flex shrink-0
+  gap-2 max-sm:justify-end` (prompt record
+  `specs/ai/prompts/119-unsaved-changes-alert-overflow-fix.md`).
 - **Tests.** Two focused AppShell integration tests: the portalled bottom
   navigation mounts at `document.body` with all items (member and guest),
   and the guest Sign-in affordance is present.
@@ -45,6 +52,7 @@
 - `frontend/src/index.css`
 - `frontend/src/pages/` (17 files: vh→dvh shells plus the Leaderboard
   podium, QuestList control row, and Home stat-tile polish)
+- `frontend/src/components/organizer/QuestForm.tsx` (blocker alert layout)
 - `frontend/tests/integration/AppShell.test.tsx`
 - `specs/implementation/evidence/47-mobile-responsive-closure/` (51
   post-fix screenshots)
@@ -81,15 +89,21 @@ member, admin; every primary route; local backend + dev server):
   is source-verified (one-finger-page-scroll behaviour itself not
   script-verified).
 
+Follow-up alert fix (2026-08-08, same gates re-run after the change, all
+passed with the same observed results as the table above): the fixed
+blocker-alert markup was rendered against the built stylesheet in Playwright
+at 412×915; the text stacks above the right-aligned Stay / Leave page
+buttons and both buttons sit fully inside the alert box.
+
 Evidence: `specs/implementation/evidence/47-mobile-responsive-closure/`.
 
 ## Known limitations
 
-- The reported real-device symptom (bottom navigation disappearing on
-  scroll) was not reproducible in desktop Chrome emulation before or after
-  the fix; the portal + `viewport-fit=cover` + overflow elimination is a
-  structural fix, and real-device re-verification by the product owner is
-  still required.
+- ~~Real-device re-verification of the bottom navigation is still
+  required.~~ **Closed 2026-08-08:** the product owner confirmed on a real
+  device that the bottom navigation no longer disappears on scroll. (The
+  symptom had never been reproducible in desktop Chrome emulation, before or
+  after the structural fix.)
 - The completed-quest "MISSION COMPLETE" stamp and the Community decorative
   topography span still bleed past the viewport edges by design; both are
   ancestor-clipped and produce no document overflow (measured).
@@ -98,9 +112,14 @@ Evidence: `specs/implementation/evidence/47-mobile-responsive-closure/`.
 
 ## Review status
 
-Implementation evidence (this report, the contract, both prompt records,
-and the screenshot evidence directory) exists. One independent read-only
-review by a fresh Kimi K3 or Codex session — selected by the product
-owner — is required before commit readiness, per the bounded correction
-workflow. No production file was staged, committed, pushed, deployed, or
-added to a pull request when this report was written.
+Implementation evidence (this report, the contract, the prompt records
+including `specs/ai/prompts/119-unsaved-changes-alert-overflow-fix.md`, and
+the screenshot evidence directory) exists. The single independent read-only
+review was performed on 2026-08-08 by a fresh Kimi K3 sub-agent, independent
+of the implementation owner; the record is
+`specs/ai/reviews/99-mobile-responsive-closure-k3-review.md`. Verdict:
+approve — commit-ready; Blocker 0, Major 0, Minor 4 (all deliberate-behavior
+or process notes requiring no correction). The reviewer independently re-ran
+all four frontend gates with passing results. No production file was staged,
+committed, pushed, deployed, or added to a pull request when this report was
+written.

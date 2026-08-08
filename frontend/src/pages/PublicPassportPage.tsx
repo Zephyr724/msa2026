@@ -34,7 +34,7 @@ export default function PublicPassportPage() {
 
   const data = passport.data;
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-base-200 py-8 sm:py-12">
+    <div className="min-h-[calc(100dvh-4rem)] bg-base-200 py-8 sm:py-12">
       <main className="kiwi-page-wide max-w-[1100px]">
         <section className="kiwi-panel overflow-hidden" aria-labelledby="public-passport-title">
           <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-secondary p-6 text-primary-content sm:p-9">

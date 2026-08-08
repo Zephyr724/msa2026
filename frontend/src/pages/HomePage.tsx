@@ -422,9 +422,9 @@ function GuestProgressPreview() {
           ['0', 'XP'],
           ['0', 'Achievements'],
         ].map(([value, label]) => (
-          <div className="rounded-2xl border border-base-300 bg-base-100/85 p-4 text-center" key={label}>
+          <div className="rounded-2xl border border-base-300 bg-base-100/85 p-3 text-center sm:p-4" key={label}>
             <span className="kiwi-display text-2xl text-primary">{value}</span>
-            <span className="mt-1 block text-xs font-bold text-muted-content">{label}</span>
+            <span className="mt-1 block text-[0.65rem] font-bold leading-tight text-muted-content sm:text-xs">{label}</span>
           </div>
         ))}
       </div>

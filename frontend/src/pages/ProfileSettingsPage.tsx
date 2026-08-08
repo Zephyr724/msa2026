@@ -32,7 +32,7 @@ export default function ProfileSettingsPage() {
   const callbackError = googleLinkErrorMessage(searchParams.get('googleError'));
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-base-200 py-8">
+    <div className="min-h-[calc(100dvh-4rem)] bg-base-200 py-8">
       <main className="kiwi-page max-w-4xl">
         <header>
           <p className="kiwi-stat-label">Your account</p>

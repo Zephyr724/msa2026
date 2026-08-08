@@ -152,7 +152,7 @@ interface AuthCardProps {
 
 export function AuthCard({ title, intro, children }: AuthCardProps) {
   return (
-    <div className="kiwi-topography min-h-[calc(100vh-4rem)] bg-base-200 px-4 py-8 sm:py-12">
+    <div className="kiwi-topography min-h-[calc(100dvh-4rem)] bg-base-200 px-4 py-8 sm:py-12">
       <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-base-300 bg-base-100 shadow-2xl lg:grid-cols-[0.9fr_1.1fr]">
         <aside className="relative hidden overflow-hidden bg-primary p-10 text-primary-content lg:flex lg:flex-col lg:justify-between">
           <div className="absolute inset-0 kiwi-topography opacity-60" />

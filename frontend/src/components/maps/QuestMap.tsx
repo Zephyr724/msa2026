@@ -70,7 +70,7 @@ export function QuestMap({
         <Map
           defaultCenter={AUCKLAND_CENTER}
           defaultZoom={10}
-          gestureHandling="greedy"
+          gestureHandling="cooperative"
           mapId={mapId}
           reuseMaps
         >

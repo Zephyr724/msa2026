@@ -597,12 +597,15 @@ export default function QuestForm({
       </form>
 
       {blocker.state === 'blocked' && (
-        <div className="alert alert-warning fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl shadow-xl" role="alert">
-          <div>
+        <div
+          className="alert alert-warning fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl flex-col items-stretch gap-3 shadow-xl sm:flex-row sm:items-center"
+          role="alert"
+        >
+          <div className="min-w-0 flex-1">
             <p className="font-semibold">You have unsaved changes.</p>
             <p>Leave this page and discard them?</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-2 max-sm:justify-end">
             <button className="btn btn-sm" onClick={() => blocker.reset()} type="button">
               Stay
             </button>

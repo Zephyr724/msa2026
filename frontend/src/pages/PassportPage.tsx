@@ -149,7 +149,7 @@ export default function PassportPage() {
   const historyErrorValue = usesCompleteHistory ? completeHistory.error : history.error;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] overflow-x-hidden bg-base-200 py-8">
+    <div className="min-h-[calc(100dvh-4rem)] overflow-x-hidden bg-base-200 py-8">
       <main className="kiwi-page-wide max-w-[1200px]">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>

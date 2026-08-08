@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
   render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="kiwi-topography flex min-h-screen items-center justify-center bg-base-200 px-4">
+        <div className="kiwi-topography flex min-h-dvh items-center justify-center bg-base-200 px-4">
           <div className="kiwi-panel max-w-lg space-y-4 p-10 text-center">
             <h1 className="text-3xl text-error">
               Something went wrong

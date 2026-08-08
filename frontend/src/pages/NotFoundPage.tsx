@@ -3,7 +3,7 @@ import { MapPinOff } from 'lucide-react';
 
 export default function NotFoundPage() {
   return (
-    <div className="kiwi-topography flex min-h-[calc(100vh-4rem)] items-center justify-center bg-base-200 px-4">
+    <div className="kiwi-topography flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-base-200 px-4">
       <div className="kiwi-panel max-w-lg space-y-4 p-10 text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-accent/15">
           <MapPinOff className="size-8 text-warning" />
