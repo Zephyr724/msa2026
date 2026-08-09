@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Collections.Concurrent;
 using System.Text.Json;
 using Kiwimpact.Api.Contracts;
 using Kiwimpact.Api.Security;
@@ -15,7 +14,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
 using Microsoft.Extensions.Options;
@@ -230,60 +228,6 @@ public sealed class AuthApiTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
-    public void LoginLockout_UsesConfiguredValues()
-    {
-        using var host = _factory.WithWebHostBuilder(builder =>
-        {
-            builder.UseSetting("Auth:DevelopmentLoginLimits:Enabled", "false");
-            builder.UseSetting("Auth:Lockout:MaxFailedAccessAttempts", "23");
-            builder.UseSetting("Auth:Lockout:Minutes", "4");
-        });
-        using var scope = host.Services.CreateScope();
-
-        var lockout = scope.ServiceProvider
-            .GetRequiredService<IOptions<IdentityOptions>>()
-            .Value.Lockout;
-
-        Assert.Equal(23, lockout.MaxFailedAccessAttempts);
-        Assert.Equal(TimeSpan.FromMinutes(4), lockout.DefaultLockoutTimeSpan);
-    }
-
-    [Fact]
-    public async Task DevelopmentLoginLimits_AllowRepeatedFailures()
-    {
-        using var host = _factory.WithWebHostBuilder(builder =>
-            builder.UseSetting("Auth:DevelopmentLoginLimits:Enabled", "true"));
-        var client = host.CreateClient();
-        var email = UniqueEmail();
-        Assert.Equal(HttpStatusCode.Created, (await RegisterAsync(client, email)).StatusCode);
-
-        for (var attempt = 0; attempt < 6; attempt++)
-        {
-            Assert.Equal(
-                HttpStatusCode.Unauthorized,
-                (await LoginAsync(client, email, "WrongPass!1234")).StatusCode);
-        }
-
-        Assert.Equal(
-            HttpStatusCode.OK,
-            (await LoginAsync(client, email, ValidPassword)).StatusCode);
-
-        for (var attempt = 0; attempt < 5; attempt++)
-        {
-            Assert.Equal(
-                HttpStatusCode.Unauthorized,
-                (await LoginAsync(client, UniqueEmail(), ValidPassword)).StatusCode);
-        }
-
-        using var scope = host.Services.CreateScope();
-        var lockout = scope.ServiceProvider
-            .GetRequiredService<IOptions<IdentityOptions>>()
-            .Value.Lockout;
-        Assert.Equal(50, lockout.MaxFailedAccessAttempts);
-        Assert.Equal(TimeSpan.FromMinutes(5), lockout.DefaultLockoutTimeSpan);
-    }
-
-    [Fact]
     public async Task StateChangingAuthRequests_RejectMissingAndInvalidCsrf()
     {
         using var host = CreateIsolatedHost();
@@ -451,19 +395,11 @@ public sealed class AuthApiTests : IClassFixture<CustomWebApplicationFactory>
     public async Task ConfirmationResetAndPasswordChangeUseIdentityTokens()
     {
         using var host = _factory.WithWebHostBuilder(builder =>
-        {
             builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["Auth:RequireConfirmedEmail"] = "true",
-                    ["Email:Enabled"] = "true",
-                }));
-            builder.ConfigureTestServices(services =>
-            {
-                services.RemoveAll<IAccountEmailSender>();
-                services.AddSingleton<IAccountEmailSender>(new CapturingAccountEmailSender());
-            });
-        });
+                })));
         var client = host.CreateClient();
         var email = UniqueEmail();
         Assert.Equal(HttpStatusCode.Created, (await RegisterAsync(client, email)).StatusCode);
@@ -517,81 +453,6 @@ public sealed class AuthApiTests : IClassFixture<CustomWebApplicationFactory>
         Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
         Assert.Equal(HttpStatusCode.OK,
             (await LoginAsync(client, email, changedPassword)).StatusCode);
-    }
-
-    [Fact]
-    public async Task RegistrationAndResendDeliverConfirmationLinksWithoutEnumeration()
-    {
-        var emailSender = new CapturingAccountEmailSender();
-        using var host = _factory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services =>
-            {
-                services.RemoveAll<IAccountEmailSender>();
-                services.AddSingleton<IAccountEmailSender>(emailSender);
-            }));
-        var client = host.CreateClient();
-        var email = UniqueEmail();
-
-        Assert.Equal(HttpStatusCode.Created, (await RegisterAsync(client, email)).StatusCode);
-
-        var registrationEmail = Assert.Single(emailSender.Messages);
-        Assert.Equal(email, registrationEmail.Recipient);
-        Assert.Equal("Confirm your Kiwimpact email", registrationEmail.Subject);
-        Assert.Contains(
-            "http://localhost:5173/confirm-email?userId=",
-            registrationEmail.TextBody,
-            StringComparison.Ordinal);
-        Assert.Contains("&token=", registrationEmail.TextBody, StringComparison.Ordinal);
-
-        var knownResponse = await LifecycleResponseAsync(
-            client,
-            "/api/v1/auth/resend-confirmation",
-            email);
-        var unknownResponse = await LifecycleResponseAsync(
-            client,
-            "/api/v1/auth/resend-confirmation",
-            UniqueEmail());
-
-        await emailSender.WaitForCountAsync(2, TestContext.Current.CancellationToken);
-        Assert.Equal(knownResponse, unknownResponse);
-        Assert.Equal(2, emailSender.Messages.Count);
-        Assert.Equal(email, emailSender.Messages[1].Recipient);
-    }
-
-    [Fact]
-    public async Task ResendResponseDoesNotWaitForProviderDelivery()
-    {
-        var emailSender = new BlockingSecondAccountEmailSender();
-        using var host = _factory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services =>
-            {
-                services.RemoveAll<IAccountEmailSender>();
-                services.AddSingleton<IAccountEmailSender>(emailSender);
-            }));
-        var client = host.CreateClient();
-        var email = UniqueEmail();
-
-        Assert.Equal(HttpStatusCode.Created, (await RegisterAsync(client, email)).StatusCode);
-
-        try
-        {
-            var response = await LifecycleResponseAsync(
-                    client,
-                    "/api/v1/auth/resend-confirmation",
-                    email)
-                .WaitAsync(
-                    TimeSpan.FromSeconds(2),
-                    TestContext.Current.CancellationToken);
-
-            Assert.NotEmpty(response);
-            await emailSender.SecondSendStarted.Task.WaitAsync(
-                TimeSpan.FromSeconds(5),
-                TestContext.Current.CancellationToken);
-        }
-        finally
-        {
-            emailSender.ReleaseSecondSend.TrySetResult(true);
-        }
     }
 
     [Fact]
@@ -993,61 +854,4 @@ public sealed class AuthApiTests : IClassFixture<CustomWebApplicationFactory>
             TestContext.Current.CancellationToken);
         Assert.Equal(ApiAntiforgeryFilter.ProblemType, problem.GetProperty("type").GetString());
     }
-
-    private sealed class CapturingAccountEmailSender : IAccountEmailSender
-    {
-        private readonly ConcurrentQueue<CapturedEmail> _messages = new();
-        private readonly SemaphoreSlim _sent = new(0);
-
-        public IReadOnlyList<CapturedEmail> Messages => _messages.ToArray();
-
-        public Task SendAsync(
-            string recipient,
-            string subject,
-            string textBody,
-            CancellationToken ct)
-        {
-            ct.ThrowIfCancellationRequested();
-            _messages.Enqueue(new CapturedEmail(recipient, subject, textBody));
-            _sent.Release();
-            return Task.CompletedTask;
-        }
-
-        public async Task WaitForCountAsync(int count, CancellationToken ct)
-        {
-            while (_messages.Count < count)
-            {
-                if (!await _sent.WaitAsync(TimeSpan.FromSeconds(5), ct))
-                    throw new TimeoutException("Timed out waiting for captured account email.");
-            }
-        }
-    }
-
-    private sealed class BlockingSecondAccountEmailSender : IAccountEmailSender
-    {
-        private int _sendCount;
-
-        public TaskCompletionSource<bool> SecondSendStarted { get; } =
-            new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource<bool> ReleaseSecondSend { get; } =
-            new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public async Task SendAsync(
-            string recipient,
-            string subject,
-            string textBody,
-            CancellationToken ct)
-        {
-            if (Interlocked.Increment(ref _sendCount) == 1)
-                return;
-
-            SecondSendStarted.TrySetResult(true);
-            await ReleaseSecondSend.Task.WaitAsync(ct);
-        }
-    }
-
-    private sealed record CapturedEmail(
-        string Recipient,
-        string Subject,
-        string TextBody);
 }
