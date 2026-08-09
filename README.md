@@ -19,7 +19,7 @@ product rather than a traditional game.
 | Scalar API documentation | [Deployed Scalar UI](https://kiwimpact-app-production.up.railway.app/scalar/v1) | Returned HTTP 200 on 9 August 2026 |
 | OpenAPI document | [OpenAPI v1 JSON](https://kiwimpact-app-production.up.railway.app/openapi/v1.json) | Returned HTTP 200 with JSON content on 9 August 2026 |
 | Source repository | [Zephyr724/msa2026](https://github.com/Zephyr724/msa2026) | Public repository returned HTTP 200 on 9 August 2026 |
-| Submission video | Not yet published | Must be added and checked without a signed-in session before submission |
+| Submission video | [Kiwimpact MSA Phase 2 submission video](https://youtu.be/Jxdc4fwyyb4) | Final link supplied and accepted by the project owner on 9 August 2026 |
 
 The deployed liveness and database-readiness endpoints also returned HTTP 200
 on 9 August 2026:
@@ -622,8 +622,6 @@ public deployment.
 
 ## Remaining submission work and known limitations
 
-- Publish the submission video (maximum six minutes), add its public link above,
-  and verify it in a signed-out/private browser session.
 - Copy the already verified reviewer credentials into the MSA form's private
   marking field; never add them to this repository.
 - Google sign-in start is configured and the owner reports successful Google

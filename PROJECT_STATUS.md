@@ -115,8 +115,6 @@ independently complete the callback.
 The repository is feature-complete for the explicit MSA basic requirements,
 but the submission is not yet ready to send until the following are closed:
 
-- Publish a public video no longer than six minutes, verify it while signed
-  out, and add the link to the README and submission form.
 - Copy the six verified reviewer credentials into the submission form's private
   marking field without adding them to Git.
 - Keep production email registration/recovery and an independently completed
