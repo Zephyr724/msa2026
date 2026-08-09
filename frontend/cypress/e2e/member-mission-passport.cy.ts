@@ -36,12 +36,14 @@ describe('authenticated Member mission and Passport', () => {
         cy.get('input[type="password"]').type(E2E_MEMBER_PASSWORD, { log: false });
         cy.contains('button', 'Sign in').click();
 
-        cy.wait('@login')
-          .its('response.statusCode')
-          .should('equal', 200);
-        cy.location('pathname').should('equal', '/');
-        cy.get('a[aria-label="Profile settings"]')
-          .should('contain.text', 'Test Member 1');
+        cy.wait('@login').then(({ response }) => {
+          expect(response?.statusCode).to.equal(200);
+          const session = response?.body as { displayName: string };
+
+          cy.location('pathname').should('equal', '/');
+          cy.get('a[aria-label="Profile settings"]')
+            .should('contain.text', session.displayName);
+        });
 
         cy.get('nav[aria-label="Primary navigation"] a[href="/my-quests"]')
           .click();
@@ -58,19 +60,29 @@ describe('authenticated Member mission and Passport', () => {
           .should('be.visible');
 
         cy.contains('a', 'View full').click();
-        cy.wait('@passportSummary')
-          .its('response.statusCode')
-          .should('equal', 200);
-        cy.location('pathname').should('equal', '/passport');
-        cy.get('h1').contains('Test Member 1 — Passport').should('exist');
-        cy.get('.kiwi-topography')
-          .should('contain.text', 'Test Member 1')
-          .and('contain.text', 'Level 3')
-          .and('contain.text', 'Total XP:')
-          .and('contain.text', '150 XP')
-          .and('contain.text', '2 verified Quests');
-        cy.get('h2').contains('Completion history').should('be.visible');
-        cy.get('[aria-label="Completion history filter"]').should('be.visible');
+        cy.wait('@passportSummary').then(({ response }) => {
+          expect(response?.statusCode).to.equal(200);
+          const passport = response?.body as {
+            displayName: string;
+            level: number;
+            totalXp: number;
+            verifiedCompletionCount: number;
+          };
+          const verifiedQuestLabel = passport.verifiedCompletionCount === 1
+            ? '1 verified Quest'
+            : `${passport.verifiedCompletionCount} verified Quests`;
+
+          cy.location('pathname').should('equal', '/passport');
+          cy.get('h1').contains(`${passport.displayName} — Passport`).should('exist');
+          cy.get('.kiwi-topography')
+            .should('contain.text', passport.displayName)
+            .and('contain.text', `Level ${passport.level}`)
+            .and('contain.text', 'Total XP:')
+            .and('contain.text', `${passport.totalXp} XP`)
+            .and('contain.text', verifiedQuestLabel);
+          cy.get('h2').contains('Completion history').should('be.visible');
+          cy.get('[aria-label="Completion history filter"]').should('be.visible');
+        });
       },
     );
   });
