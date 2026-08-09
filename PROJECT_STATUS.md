@@ -2,8 +2,8 @@
 
 Last reviewed: 2026-08-09
 
-Current `main` baseline: `48375e8` (`Merge pull request #48 from
-Zephyr724/fix/mobile-responsive-closure`)
+Current `main` baseline: `0756e64` (`Merge pull request #53 from
+Zephyr724/revert-52-fix/production-email-confirmation`)
 
 This file is a current submission-readiness snapshot. Accepted decisions and
 specifications remain authoritative for intended behaviour; source, tests, and
@@ -18,7 +18,8 @@ Kiwimpact implements the MSA 2026 Phase 2 Software Stream full-stack baseline:
 - C# and .NET 10 backend with ASP.NET Core, Entity Framework Core, PostgreSQL,
   and Scalar/OpenAPI documentation.
 - Persistent CRUD, authentication, authorization, responsive desktop/mobile
-  UI, frontend tests, backend tests, and one public single-origin deployment.
+  UI, frontend tests, backend tests, and one healthy public single-origin
+  deployment topology.
 - Gamification through verified XP, levels, ranks, achievements, trophies,
   streaks, leaderboards, Community Challenges, and Impact Passports.
 - Planning, prompts, reviews, decisions, and completion evidence under
@@ -71,8 +72,8 @@ Observed on 2026-08-09 after the final correction pass:
 | NuGet vulnerability scan | No vulnerable packages reported by configured sources |
 | npm production vulnerability scan | React Router 7.18.1 reports a high-severity advisory limited to unstable RSC APIs; this client-only Vite SPA does not use the affected mode, and no dependency upgrade was approved for this pass |
 
-Exact commands, results, and limitations are recorded in
-`specs/implementation/reports/63-final-submission-readiness-corrections.md`.
+Exact commands, results, and limitations are recorded in Reports 63 and 127
+under `specs/implementation/reports/`.
 
 ## Public deployment observation
 
@@ -109,6 +110,26 @@ The Railway Trial plan reports no Backups/PITR for the PostgreSQL or Data
 Protection volumes. No backup/restore drill is claimed. Google sign-in start is
 configured and the owner reports that Google login works, but this pass did not
 independently complete the callback.
+
+## Deployment recovery through PR #53
+
+PR #52 merged to `main` as `59202a8` on 9 August 2026, and its GitHub CI run
+completed successfully. Repeated public checks between 18:43 and 19:03 CST
+after that merge did not reach the application. The homepage initially returned
+HTTP 502, and `/health/ready` later returned Railway's fallback HTTP 502 response
+with `Application failed to respond`; homepage, Scalar, and OpenAPI checks also
+timed out or failed.
+
+PR #53 then merged a full revert of the PR #52 production-email change to
+`main` as `0756e64`. After the owner reported the issue fixed, a fresh public
+check at 19:13 CST observed HTTP 200 from the homepage, `/quests`, liveness,
+readiness, Scalar, and OpenAPI. Readiness returned `{"status":"Ready"}`; the
+public quests, Community Challenges, people leaderboard, and regions APIs
+returned HTTP 200; anonymous user and organizer endpoints correctly returned
+HTTP 401; and the CSRF endpoint returned HTTP 200 with a Secure, HttpOnly,
+SameSite=Lax cookie. HTTP redirected to HTTPS with 301. The transient startup
+failure is closed, but the deployed Git SHA was not independently observed in
+this recovery check.
 
 ## Remaining submission work
 
