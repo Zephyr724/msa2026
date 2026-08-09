@@ -180,23 +180,27 @@ IDs, scopes, reachability, mitigations, owner approval, and 9 September 2026
 expiry are recorded in
 `specs/security/02-dependency-advisory-triage-2026-08-09.md`.
 
+## Post-review video follow-up
+
+The final submission video URL is now present in README. The project owner
+supplied and accepted the YouTube video on 9 August 2026; this follow-up did not
+independently inspect its content or duration at the owner's request.
+
 ## Submission blockers and known limitations
 
-1. No final public video URL exists in README. The assessment requires a public
-   video no longer than six minutes and a signed-out accessibility check.
-2. The six verified production reviewer credentials must still be copied into
+1. The six verified production reviewer credentials must still be copied into
    the form's private marking field; they remain intentionally absent from Git.
-3. Production email is disabled in the current runbook while confirmed email
+2. Production email is disabled in the current runbook while confirmed email
    is required, so normal email/password registration and recovery cannot be
    relied on by markers. Verified reviewer accounts are therefore essential.
-4. The open Railway runtime/migration database credential-isolation finding in
+3. The open Railway runtime/migration database credential-isolation finding in
    the production runbook and independent Review 79 still needs resolution or
    explicit time-bounded human acceptance.
-5. The Google callback was not independently completed. Railway Trial provides
+4. The Google callback was not independently completed. Railway Trial provides
    no volume Backups/PITR, so backup/restore evidence remains unavailable.
-6. The Vite bundle retains a chunk-size advisory; route-level splitting is a
+5. The Vite bundle retains a chunk-size advisory; route-level splitting is a
    future performance improvement rather than a functional submission blocker.
-7. Independent Review 100 found no Blocker, one dependency-triage Major, and two
+6. Independent Review 100 found no Blocker, one dependency-triage Major, and two
    Minors. The bounded corrections are applied and the same reviewer closed the
    original Major in its targeted closure check.
 
@@ -205,7 +209,8 @@ expiry are recorded in
 The implementation satisfies the assessment's core technology, CRUD,
 persistence, routing, responsive UI, automated testing, deployed application,
 Scalar, advanced-feature declaration, documentation, Git-history, and AI
-evidence categories based on inspected source and observed checks. It is not
-not yet ready for final submission because the video link, private-form
-credential copy, open production database-credential decision, and unavailable
-backup evidence remain unresolved.
+evidence categories based on inspected source and observed checks. The video
+link is now complete. Final submission still requires the private-form
+credential copy and an explicit decision on the open production
+database-credential deviation; provider backup/restore evidence remains
+unavailable and is not claimed.
