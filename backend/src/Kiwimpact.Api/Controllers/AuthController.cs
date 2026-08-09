@@ -33,34 +33,34 @@ public sealed class AuthController : ControllerBase
     private readonly KiwimpactDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly AccountEmailDeliveryService _emailDelivery;
-    private readonly IAccountEmailWorkQueue _emailWorkQueue;
+    private readonly IAccountEmailSender _emailSender;
     private readonly IAuthenticationSchemeProvider _schemeProvider;
     private readonly ITimeLimitedDataProtector _googleLinkProtector;
     private readonly IConfiguration _configuration;
+    private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         IAntiforgery antiforgery,
         KiwimpactDbContext db,
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
-        AccountEmailDeliveryService emailDelivery,
-        IAccountEmailWorkQueue emailWorkQueue,
+        IAccountEmailSender emailSender,
         IAuthenticationSchemeProvider schemeProvider,
         IDataProtectionProvider dataProtectionProvider,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ILogger<AuthController> logger)
     {
         _antiforgery = antiforgery;
         _db = db;
         _userManager = userManager;
         _signInManager = signInManager;
-        _emailDelivery = emailDelivery;
-        _emailWorkQueue = emailWorkQueue;
+        _emailSender = emailSender;
         _schemeProvider = schemeProvider;
         _googleLinkProtector = dataProtectionProvider
             .CreateProtector("Kiwimpact.GoogleLinkStart.v1")
             .ToTimeLimitedDataProtector();
         _configuration = configuration;
+        _logger = logger;
     }
 
     /// <summary>Issue an antiforgery request token and its protected cookie.</summary>
@@ -142,7 +142,7 @@ public sealed class AuthController : ControllerBase
             return RegistrationFailure();
         }
 
-        await _emailDelivery.SendConfirmationAsync(user, cancellationToken);
+        await SendConfirmationAsync(user, cancellationToken);
         var response = new AuthSessionDto(
             user.Id,
             displayName,
@@ -174,15 +174,16 @@ public sealed class AuthController : ControllerBase
     [HttpPost("resend-confirmation")]
     [AllowAnonymous]
     [EnableRateLimiting(AuthRateLimitPolicies.Register)]
-    public IActionResult ResendConfirmation(
+    public async Task<IActionResult> ResendConfirmation(
         EmailOnlyRequest request,
-        [FromHeader(Name = "X-CSRF-TOKEN"), Required] string csrfToken)
+        [FromHeader(Name = "X-CSRF-TOKEN"), Required] string csrfToken,
+        CancellationToken ct)
     {
-        // Known and unknown addresses take the same bounded local path. The
-        // background worker owns lookup, eligibility, token, and delivery.
-        _emailWorkQueue.Enqueue(new AccountEmailWorkItem(
-            AccountEmailWorkType.Confirmation,
-            request.Email.Trim()));
+        // Always return the same response so this endpoint cannot be used to
+        // discover whether an email address has an account.
+        var user = await _userManager.FindByEmailAsync(request.Email.Trim());
+        if (user is not null && !await _userManager.IsEmailConfirmedAsync(user))
+            await SendConfirmationAsync(user, ct);
         return Ok(GenericEmailResponse());
     }
 
@@ -190,13 +191,25 @@ public sealed class AuthController : ControllerBase
     [HttpPost("forgot-password")]
     [AllowAnonymous]
     [EnableRateLimiting(AuthRateLimitPolicies.Register)]
-    public IActionResult ForgotPassword(
+    public async Task<IActionResult> ForgotPassword(
         EmailOnlyRequest request,
-        [FromHeader(Name = "X-CSRF-TOKEN"), Required] string csrfToken)
+        [FromHeader(Name = "X-CSRF-TOKEN"), Required] string csrfToken,
+        CancellationToken ct)
     {
-        _emailWorkQueue.Enqueue(new AccountEmailWorkItem(
-            AccountEmailWorkType.PasswordReset,
-            request.Email.Trim()));
+        // Eligibility affects email delivery only; the HTTP response remains
+        // indistinguishable for unknown, unconfirmed, and confirmed accounts.
+        var user = await _userManager.FindByEmailAsync(request.Email.Trim());
+        if (user is not null && await _userManager.IsEmailConfirmedAsync(user))
+        {
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var encoded = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+            var url = BuildFrontendUrl(
+                "/reset-password", ("email", user.Email ?? request.Email), ("token", encoded));
+            await SendPasswordResetAsync(
+                user,
+                $"Reset your password within 45 minutes:\n{url}",
+                ct);
+        }
         return Ok(GenericEmailResponse());
     }
 
@@ -587,6 +600,54 @@ public sealed class AuthController : ControllerBase
             title: "Invalid credentials",
             detail: GenericLoginDetail,
             statusCode: StatusCodes.Status401Unauthorized);
+    }
+
+    private async Task SendConfirmationAsync(ApplicationUser user, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(user.Email))
+            return;
+        var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        var encoded = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+        var url = BuildFrontendUrl(
+            "/confirm-email", ("userId", user.Id.ToString()), ("token", encoded));
+        try
+        {
+            await _emailSender.SendAsync(
+                user.Email,
+                "Confirm your Kiwimpact email",
+                $"Confirm your email within 24 hours:\n{url}", ct);
+        }
+        catch (Exception exception)
+        {
+            // Registration remains successful even when delivery is
+            // temporarily unavailable; the member can request another email.
+            _logger.LogError(
+                exception,
+                "Confirmation email delivery failed for account {UserId}.",
+                user.Id);
+        }
+    }
+
+    private async Task SendPasswordResetAsync(
+        ApplicationUser user, string message, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(user.Email))
+            return;
+        try
+        {
+            await _emailSender.SendAsync(
+                user.Email,
+                "Reset your Kiwimpact password",
+                message,
+                ct);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "Password reset email delivery failed for account {UserId}.",
+                user.Id);
+        }
     }
 
     private string BuildFrontendUrl(string path, params (string Key, string Value)[] query)

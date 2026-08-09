@@ -47,8 +47,8 @@ Supported sign-in methods are:
 - authenticated account linking;
 - account lockout and endpoint rate control.
 
-Local development email uses Mailpit. Production provider selection was
-originally deferred to deployment planning and is now resolved by ADR-0010.
+Local development email uses Mailpit. The production email provider is deferred
+to deployment planning.
 
 ## Cookie and request security
 
