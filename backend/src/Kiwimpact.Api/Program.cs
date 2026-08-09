@@ -135,6 +135,51 @@ builder.Services.AddSingleton(serviceProvider =>
         CompletionCodeProtector.DecodeConfiguredKey(options.HmacKey));
 });
 
+var useDevelopmentLoginLimits =
+    builder.Environment.IsDevelopment() &&
+    builder.Configuration.GetValue("Auth:DevelopmentLoginLimits:Enabled", true);
+var loginLimitsSection = useDevelopmentLoginLimits
+    ? "Auth:DevelopmentLoginLimits"
+    : "Auth";
+var maxFailedAccessAttempts = builder.Configuration.GetValue(
+    $"{loginLimitsSection}:Lockout:MaxFailedAccessAttempts",
+    5);
+var lockoutMinutes = builder.Configuration.GetValue(
+    $"{loginLimitsSection}:Lockout:Minutes",
+    15);
+if (maxFailedAccessAttempts < 1 || lockoutMinutes < 1)
+{
+    throw new InvalidOperationException(
+        "Auth lockout settings must use positive MaxFailedAccessAttempts and Minutes values.");
+}
+
+builder.Services.AddOptions<AccountEmailOptions>()
+    .Bind(builder.Configuration.GetSection(AccountEmailOptions.SectionName))
+    .Validate(
+        options => !builder.Configuration.GetValue("Auth:RequireConfirmedEmail", true) ||
+            options.Enabled,
+        "Email:Enabled must be true when Auth:RequireConfirmedEmail is true.")
+    .Validate(
+        AccountEmailOptions.HasValidFrom,
+        "Email:From must be a valid sender address when email delivery is enabled.")
+    .Validate(
+        options => builder.Environment.IsDevelopment() ||
+            AccountEmailOptions.HasNonReservedProviderFrom(options),
+        "Non-Development Email:From must be syntactically valid and must not use a reserved local/test domain; Resend domain verification is a deployment check.")
+    .Validate(
+        options => !options.Enabled || builder.Environment.IsDevelopment() ||
+            FrontendAccountLinkBuilder.HasValidProductionBaseUrl(
+                builder.Configuration["Auth:FrontendBaseUrl"]),
+        "Auth:FrontendBaseUrl must be an absolute public HTTPS origin without credentials, path, query, or fragment when non-Development email delivery is enabled.")
+    .Validate(
+        options => builder.Environment.IsDevelopment()
+            ? AccountEmailOptions.HasValidDevelopmentProvider(options)
+            : AccountEmailOptions.HasValidProductionProvider(options),
+        builder.Environment.IsDevelopment()
+            ? "Email:Smtp must provide a valid Host and Port when email delivery is enabled."
+            : "Email:Resend:ApiKey must be configured without whitespace when email delivery is enabled.")
+    .ValidateOnStart();
+
 // Identity authentication, cookies, lockout, and API-safe challenge responses.
 builder.Services
     .AddIdentity<ApplicationUser, ApplicationRole>(options =>
@@ -149,8 +194,8 @@ builder.Services
         options.Password.RequireUppercase = true;
         options.Password.RequireNonAlphanumeric = true;
         options.Lockout.AllowedForNewUsers = true;
-        options.Lockout.MaxFailedAccessAttempts = 5;
-        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        options.Lockout.MaxFailedAccessAttempts = maxFailedAccessAttempts;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockoutMinutes);
     })
     .AddEntityFrameworkStores<KiwimpactDbContext>()
     .AddTokenProvider<PasswordResetTokenProvider>("KiwimpactReset")
@@ -188,7 +233,28 @@ builder.Services.Configure<PasswordResetTokenProviderOptions>(options =>
     options.TokenLifespan = TimeSpan.FromMinutes(45));
 builder.Services.Configure<IdentityOptions>(options =>
     options.Tokens.PasswordResetTokenProvider = "KiwimpactReset");
-builder.Services.AddScoped<IAccountEmailSender, SmtpAccountEmailSender>();
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddScoped<IAccountEmailSender, SmtpAccountEmailSender>();
+}
+else
+{
+    builder.Services
+        .AddHttpClient<IAccountEmailSender, ResendAccountEmailSender>(client =>
+        {
+            client.BaseAddress = ResendAccountEmailSender.ApiBaseAddress;
+            client.Timeout = TimeSpan.FromSeconds(15);
+        })
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            AllowAutoRedirect = false,
+        });
+}
+builder.Services.AddSingleton<AccountEmailWorkQueue>();
+builder.Services.AddSingleton<IAccountEmailWorkQueue>(services =>
+    services.GetRequiredService<AccountEmailWorkQueue>());
+builder.Services.AddScoped<AccountEmailDeliveryService>();
+builder.Services.AddHostedService<AccountEmailDeliveryHostedService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -227,7 +293,9 @@ builder.Services.AddAntiforgery(options =>
 });
 
 var registerLimit = builder.Configuration.GetValue("Auth:RateLimits:RegisterPermitLimit", 5);
-var loginLimit = builder.Configuration.GetValue("Auth:RateLimits:LoginPermitLimit", 10);
+var loginLimit = builder.Configuration.GetValue(
+    $"{loginLimitsSection}:RateLimits:LoginPermitLimit",
+    10);
 var rateLimitWindowMinutes = builder.Configuration.GetValue("Auth:RateLimits:WindowMinutes", 15);
 var socialRateLimitWindowMinutes = builder.Configuration.GetValue(
     "Social:RateLimits:WindowMinutes",

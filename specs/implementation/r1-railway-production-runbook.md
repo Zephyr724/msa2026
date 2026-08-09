@@ -82,15 +82,26 @@ the first deployment until the human chooses one of these two boundaries:
 | `Seed__AssessmentAccounts` | `false` normally; set `true` only for the separately approved reviewer-account bootstrap below | No | Yes |
 | `Authentication__Google__ClientId` | Google OAuth web client ID | No | Before Google sign-in smoke |
 | `Authentication__Google__ClientSecret` | Google OAuth web client secret | Yes | Before Google sign-in smoke |
+| `Auth__RequireConfirmedEmail` | `true` | No | Yes |
+| `Email__Enabled` | `true` | No | Yes |
+| `Email__From` | `Kiwimpact <noreply@YOUR_RESEND_VERIFIED_DOMAIN>` | No | Yes |
+| `Email__Resend__ApiKey` | Resend production API key | Yes | Yes |
 | `GOOGLE_MAPS_BROWSER_VALUE` | Browser-visible key restricted by API and production referrer | No; it is embedded in the frontend bundle | Before Maps smoke |
 | `GOOGLE_MAPS_MAP_ID` | Google Maps map ID | No | Before Maps smoke |
 
-`Email__Enabled` remains `false` until an approved production SMTP provider is
-configured. With the current default `Auth__RequireConfirmedEmail=true`, normal
-password registration cannot complete while email is disabled. Google sign-in
-can be verified independently after its credentials and callback are approved.
-Do not silently weaken the confirmation policy merely to make registration
-appear functional.
+ADR-0010 selects the Resend HTTPS Email API for production account email.
+Before setting the variables above, add and verify the production sending
+domain in Resend and create a dedicated production API key. Store the key only
+as a sealed Railway secret. Restrict Resend team membership and provider-log
+access to the minimum operators, and do not export or screenshot request logs:
+the provider necessarily receives token-bearing email bodies. Railway Free,
+Trial, and Hobby plans block SMTP, so the production application does not use
+the Development Mailpit/SMTP path.
+
+The application fails startup when `Auth__RequireConfirmedEmail=true` and email
+delivery is disabled, or when enabled production delivery lacks a valid sender
+or Resend key. This is deliberate: do not disable confirmation to bypass an
+email configuration failure.
 
 The Railway PostgreSQL image is SSL-enabled with a self-issued server
 certificate for `localhost`, so this first deployment uses `SSL Mode=Require`
@@ -235,6 +246,13 @@ using isolated Development accounts.
 - SignalR WebSocket negotiation succeeds through the public domain.
 - Google sign-in uses the production callback URL and survives an application
   restart, proving Data Protection key persistence.
+- Register a new local account at a real recipient address, observe the Resend
+  request as accepted, receive the confirmation message, follow its production
+  HTTPS link, and confirm password login remains blocked before confirmation
+  and succeeds afterward.
+- Request one resend and one password reset, verify that each message is
+  received and its link completes the intended flow, and verify an unknown
+  address still receives the same non-enumerating HTTP response.
 - After Google sign-in, `/api/v1/users/me/streak` and the weekly Auckland people
   leaderboard return non-500 responses, proving the deployed image can resolve
   Auckland calendar boundaries.
@@ -247,6 +265,9 @@ using isolated Development accounts.
 - A failed migration blocks deployment and leaves the prior release available.
 - One database backup restore drill is recorded with timestamps and observed
   data, not merely inferred from the Backups tab.
+
+Do not capture the API key, confirmation/reset token, full email link, or real
+recipient address in screenshots or committed release evidence.
 
 ## Rollback boundary
 

@@ -1,9 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using Kiwimpact.Api.Security;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Kiwimpact.IntegrationTests.Api;
 
@@ -195,6 +198,82 @@ public sealed class ProductionRuntimeApiTests : IClassFixture<CustomWebApplicati
             TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public void ProductionRefusesToStartWhenConfirmationEmailDeliveryIsDisabled()
+    {
+        using var host = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production");
+            builder.ConfigureAppConfiguration((_, configuration) =>
+                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Auth:RequireConfirmedEmail"] = "true",
+                    ["Email:Enabled"] = "false",
+                }));
+        });
+
+        var exception = Assert.ThrowsAny<Exception>(() => host.CreateClient());
+
+        Assert.Contains(
+            "Email:Enabled must be true when Auth:RequireConfirmedEmail is true.",
+            exception.ToString(),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ProductionUsesResendWhenConfirmationEmailDeliveryIsConfigured()
+    {
+        using var host = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production");
+            builder.ConfigureAppConfiguration((_, configuration) =>
+                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Auth:RequireConfirmedEmail"] = "true",
+                    ["Email:Enabled"] = "true",
+                    ["Email:From"] = "Kiwimpact <noreply@kiwimpact.nz>",
+                    ["Email:Resend:ApiKey"] = "re_test_api_key",
+                    ["Auth:FrontendBaseUrl"] = "https://kiwimpact.nz",
+                }));
+        });
+        using var client = host.CreateClient();
+        using var scope = host.Services.CreateScope();
+
+        var sender = scope.ServiceProvider.GetRequiredService<IAccountEmailSender>();
+        var options = scope.ServiceProvider
+            .GetRequiredService<IOptions<AccountEmailOptions>>()
+            .Value;
+
+        Assert.IsType<ResendAccountEmailSender>(sender);
+        Assert.True(options.Enabled);
+        Assert.Equal("re_test_api_key", options.Resend.ApiKey);
+    }
+
+    [Fact]
+    public void ProductionRefusesInsecureAccountEmailLinkOrigin()
+    {
+        using var host = _factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production");
+            builder.ConfigureAppConfiguration((_, configuration) =>
+                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Auth:RequireConfirmedEmail"] = "true",
+                    ["Auth:FrontendBaseUrl"] = "http://localhost:5173",
+                    ["Email:Enabled"] = "true",
+                    ["Email:From"] = "Kiwimpact <noreply@kiwimpact.nz>",
+                    ["Email:Resend:ApiKey"] = "re_test_api_key",
+                }));
+        });
+
+        var exception = Assert.ThrowsAny<Exception>(() => host.CreateClient());
+
+        Assert.Contains(
+            "Auth:FrontendBaseUrl must be an absolute public HTTPS origin",
+            exception.ToString(),
+            StringComparison.Ordinal);
     }
 
     [Fact]
