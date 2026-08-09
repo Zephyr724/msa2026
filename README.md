@@ -441,6 +441,18 @@ The local Compose route uses HTTP and is intended for packaging/public-route
 verification. Production authentication cookies remain Secure-only, so use the
 hybrid Development workflow below for local authenticated feature work.
 
+#### Which accounts work in each environment?
+
+Local and deployed accounts are intentionally separate. Do not use the
+Development `.test` identities on the public Railway deployment, and do not put
+the private Railway reviewer credentials into local configuration or Git.
+
+| Runtime | Supported sign-in path | Initial data and account notes |
+| --- | --- | --- |
+| **Online — public Railway deployment** | For assessment sign-in, use the six private reviewer accounts supplied through the MSA form's private marking field. | The Development `.test` accounts are not production credentials. The repository intentionally contains no Railway email or password. |
+| **Local — full single-origin Docker Compose** | Use this HTTP runtime for packaging and public-route verification; use the Hybrid workflow below when an authenticated local account is required. | Compose does not seed the nine Development `.test` personas. Production authentication cookies remain Secure-only and therefore are not an authenticated sign-in path on local HTTP. |
+| **Local — Hybrid Development API + Vite** | Copy the ignored local settings template described below, replace its local-only password placeholder, and sign in with one of the seeded `.test` identities. | This is the intended seeded developer/Cypress workflow. Its password and accounts must never be reused in production. |
+
 ### Hybrid Development runtime
 
 Set `POSTGRES_PASSWORD=kiwimpact_dev` in the ignored root `.env`, then start the
@@ -481,9 +493,12 @@ For local Google Maps, copy `frontend/.env.example` to the ignored
 `frontend/.env.local`, provide a browser-restricted Maps JavaScript API key and
 map ID, then restart Vite. Never commit a real key.
 
-### Development test personas
+### Development test personas (Local Hybrid only)
 
-Copy the ignored local template and set a Development-only shared password:
+These personas apply only to the Hybrid Development API + Vite workflow. They
+are not available on Railway and are not seeded by the default Docker Compose
+startup. Before starting the Development API, copy the ignored local template
+and replace its password placeholder with a Development-only shared password:
 
 ```bash
 cd backend
@@ -502,8 +517,9 @@ The Development seed provides three accounts for each persona:
 These identities and their password are Development-only and must never be
 used in production.
 
-Production reviewer accounts are separate secret-driven assessment identities.
-The repository intentionally contains no production email or password. On 9
+Production reviewer accounts are separate, secret-driven assessment identities;
+none of the `.test` addresses above is a production login. The repository
+intentionally contains no production email or password. On 9
 August 2026 all six configured passwords were accepted through the deployed
 login UI, and representative Member, Organizer, and Admin Passport and access
 boundaries passed. Place the credentials only in the MSA form's private marking
