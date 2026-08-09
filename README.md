@@ -15,20 +15,22 @@ product rather than a traditional game.
 
 | Resource | Link | Verification status |
 | --- | --- | --- |
-| Deployed application | [Kiwimpact on Railway](https://kiwimpact-app-production.up.railway.app/) | Public homepage returned HTTP 200 on 8 August 2026 |
-| Scalar API documentation | [Deployed Scalar UI](https://kiwimpact-app-production.up.railway.app/scalar/v1) | Returned HTTP 200 on 8 August 2026 |
-| OpenAPI document | [OpenAPI v1 JSON](https://kiwimpact-app-production.up.railway.app/openapi/v1.json) | Returned HTTP 200 with JSON content on 8 August 2026 |
-| Source repository | [Zephyr724/msa2026](https://github.com/Zephyr724/msa2026) | Public repository returned HTTP 200 on 8 August 2026 |
+| Deployed application | [Kiwimpact on Railway](https://kiwimpact-app-production.up.railway.app/) | Public homepage returned HTTP 200 on 9 August 2026 |
+| Scalar API documentation | [Deployed Scalar UI](https://kiwimpact-app-production.up.railway.app/scalar/v1) | Returned HTTP 200 on 9 August 2026 |
+| OpenAPI document | [OpenAPI v1 JSON](https://kiwimpact-app-production.up.railway.app/openapi/v1.json) | Returned HTTP 200 with JSON content on 9 August 2026 |
+| Source repository | [Zephyr724/msa2026](https://github.com/Zephyr724/msa2026) | Public repository returned HTTP 200 on 9 August 2026 |
 | Submission video | Not yet published | Must be added and checked without a signed-in session before submission |
 
 The deployed liveness and database-readiness endpoints also returned HTTP 200
-on 8 August 2026:
+on 9 August 2026:
 [liveness](https://kiwimpact-app-production.up.railway.app/health/live) and
 [readiness](https://kiwimpact-app-production.up.railway.app/health/ready).
 
 Reviewer credentials and other marking-only information are intentionally not
 stored in this public README. Where required, they should be supplied through
-the private field in the MSA submission form.
+the private field in the MSA submission form. All six configured production
+reviewer logins were accepted by the deployed UI on 9 August 2026; representative
+Member, Organizer, and Admin authorization boundaries were also observed.
 
 ## The core experience
 
@@ -342,17 +344,13 @@ Evidence:
 - [x] **Security Measures** — selected for the assessment Top 3.
 - [x] **Theme Switching** — selected for the assessment Top 3.
 - [x] **Dockerization** — selected for the assessment Top 3.
-- [x] **Zustand State Management** — implemented, but intentionally not
-  submitted as a fourth scored requirement. Zustand owns shared client-only UI
-  state such as theme preference, mobile navigation, and live connection status;
-  TanStack Query owns server state
-  ([store](frontend/src/stores/useUiStore.ts),
-  [accepted boundary](specs/adr/ADR-0005-use-tanstack-query-and-zustand.md)).
 
-Additional supporting work includes SignalR and two Cypress end-to-end
-journeys. They are not part of the numbered assessment Top 3. A deployed
-WebSocket-transport observation and final production E2E pass must be recorded
-before either is presented as completed submission evidence.
+Supporting capabilities, not submitted as additional scored requirements,
+include Zustand state management, SignalR, and two Cypress end-to-end journeys.
+Zustand owns shared client-only UI state while TanStack Query owns server state
+([accepted boundary](specs/adr/ADR-0005-use-tanstack-query-and-zustand.md)). A
+deployed SignalR client connected over WebSocket on 9 August 2026; the final
+local Cypress results are recorded in the submission-readiness evidence.
 
 ## Technology stack
 
@@ -469,6 +467,11 @@ npm ci
 npm run dev
 ```
 
+The frontend package manifest explicitly allows the reviewed Cypress and
+macOS `fsevents` install scripts. This keeps a clean `npm ci` usable with npm's
+new install-script allowlist instead of depending on a previously populated
+Cypress cache.
+
 The API runs at <http://localhost:5091>. Vite runs at
 <http://localhost:5173> and proxies `/api`, `/health`, `/openapi`, `/scalar`,
 and `/hubs` to the API. Docker maps PostgreSQL from container port `5432` to
@@ -498,6 +501,14 @@ The Development seed provides three accounts for each persona:
 
 These identities and their password are Development-only and must never be
 used in production.
+
+Production reviewer accounts are separate secret-driven assessment identities.
+The repository intentionally contains no production email or password. On 9
+August 2026 all six configured passwords were accepted through the deployed
+login UI, and representative Member, Organizer, and Admin Passport and access
+boundaries passed. Place the credentials only in the MSA form's private marking
+field. The complete six-account procedure is in the
+[Railway production runbook](specs/implementation/r1-railway-production-runbook.md#six-private-reviewer-accounts).
 
 ## Verification
 
@@ -535,17 +546,18 @@ CYPRESS_E2E_MEMBER_EMAIL=member1@kiwimpact.test \
 
 Latest recorded full local gates for the current implementation lineage:
 
-- Frontend: lint, type-check, and build passed; 60 files / 490 Vitest tests
-  passed after the UI sound implementation
-  ([report](specs/implementation/reports/52-ui-sound-effects-completion.md)).
+- Frontend: lint, type-check, and build passed; 61 files / 496 Vitest tests
+  passed.
 - Backend: build passed; 316 unit tests and 350 PostgreSQL integration tests
-  passed ([report](specs/implementation/reports/48-member-loop-v2-integration-completion.md)).
-- Cypress: two real local full-stack journeys passed together
-  ([public journey](specs/implementation/reports/20-cypress-public-discovery-completion.md),
-  [member journey](specs/implementation/reports/21-cypress-authenticated-member-completion.md)).
+  passed.
+- Cypress: the public and authenticated Member real local full-stack journeys
+  each passed 1/1.
 
-These are dated evidence records, not a claim that every command was rerun as
-part of this documentation-only change.
+The final submission-readiness pass on 9 August 2026 reran the complete
+frontend and backend gates, rebuilt the Docker runtime, exercised both local
+Cypress journeys, and smoke-tested representative deployed routes. Its exact
+observed results and limitations are recorded in the
+[final submission-readiness report](specs/implementation/reports/63-final-submission-readiness-corrections.md).
 
 ## Configuration and secrets
 
@@ -612,23 +624,32 @@ public deployment.
 
 - Publish the submission video (maximum six minutes), add its public link above,
   and verify it in a signed-out/private browser session.
-- Record the exact deployed Git SHA and complete the final production smoke
-  evidence, including authentication, Google callback, Maps restrictions,
-  SignalR WebSocket transport, secure-cookie behavior, and a backup/restore
-  drill. The HTTP 200 checks recorded in this README do not prove all of those
-  behaviors.
+- Copy the already verified reviewer credentials into the MSA form's private
+  marking field; never add them to this repository.
+- Google sign-in start is configured and the owner reports successful Google
+  login, but this readiness pass did not independently complete the callback.
 - Confirm the production email-provider workflow before presenting normal
   email/password registration and recovery as fully operational online.
+- Resolve or explicitly accept the open Railway runtime/migration database
+  credential-isolation decision recorded in the production runbook and
+  independent Review 79.
+- Railway identified the active deployment as Git SHA
+  `48375e8f4a40cd64093d2c730d8a228a0818c095`. An authenticated Passport session
+  survived an authorized container restart, proving the mounted Data Protection
+  keys were reused. The Trial plan exposes no Backups/PITR for either persistent
+  volume, so a backup/restore drill remains unavailable and is not claimed.
 - The Vite build retains a known large-chunk advisory; route-level splitting is
   a future performance improvement.
-- A React Router advisory affecting unstable RSC APIs is recorded in project
-  evidence. Kiwimpact is a client-only Vite SPA and does not use that mode; a
-  major-version upgrade still requires a separate approved regression task.
+- React Router 7.18.1 is currently flagged for a high-severity CSRF advisory
+  limited to unstable RSC APIs. Kiwimpact is a client-only Vite SPA and does not
+  use that mode, so the affected execution path is absent. The time-bounded
+  dependency triage is recorded in
+  [`specs/security/02-dependency-advisory-triage-2026-08-09.md`](specs/security/02-dependency-advisory-triage-2026-08-09.md).
 
 For the authoritative distinction between accepted scope, implemented source,
 and observed verification, use the accepted decisions and dated evidence under
-[`specs/`](specs/). [`PROJECT_STATUS.md`](PROJECT_STATUS.md) is a historical
-running log and still requires a separate current-state refresh.
+[`specs/`](specs/). [`PROJECT_STATUS.md`](PROJECT_STATUS.md) provides the
+current submission-readiness snapshot.
 
 ## Individual project and GitHub identity clarification
 
