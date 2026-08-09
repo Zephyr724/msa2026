@@ -53,6 +53,7 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        builder.UseSetting("Auth:DevelopmentLoginLimits:Enabled", "false");
 
         builder.ConfigureAppConfiguration((_, configuration) =>
         {

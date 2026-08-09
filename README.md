@@ -412,18 +412,15 @@ docker compose ps
 ```
 
 Compose waits for PostgreSQL, runs the version-matched EF migration bundle,
-then starts the application.
+starts Mailpit, then starts the application with Development runtime semantics.
+Email confirmation remains required; confirmation and recovery messages are
+delivered to the local Mailpit inbox.
 
 - App: <http://localhost:8080>
 - Liveness: <http://localhost:8080/health/live>
 - Readiness: <http://localhost:8080/health/ready>
 - Scalar: <http://localhost:8080/scalar/v1>
-
-Add the Development profile to run Mailpit at <http://localhost:8025>:
-
-```bash
-docker compose --profile development up --build -d
-```
+- Mailpit: <http://localhost:8025>
 
 Useful operations:
 
@@ -437,9 +434,10 @@ Normal `docker compose down` retains the named PostgreSQL and Data Protection
 volumes. Removing those volumes is destructive and is not part of the normal
 workflow.
 
-The local Compose route uses HTTP and is intended for packaging/public-route
-verification. Production authentication cookies remain Secure-only, so use the
-hybrid Development workflow below for local authenticated feature work.
+The local Compose route uses HTTP and Development authentication semantics so
+the complete confirmation flow can be tested without a production provider.
+Railway remains the Production runtime; its required Resend variables and
+Secure-cookie checks are documented in the production runbook.
 
 ### Hybrid Development runtime
 
@@ -447,7 +445,7 @@ Set `POSTGRES_PASSWORD=kiwimpact_dev` in the ignored root `.env`, then start the
 support services:
 
 ```bash
-docker compose --profile development up -d postgres mailpit
+docker compose up -d postgres mailpit
 ```
 
 Run the API:
@@ -626,8 +624,10 @@ public deployment.
   marking field; never add them to this repository.
 - Google sign-in start is configured and the owner reports successful Google
   login, but this readiness pass did not independently complete the callback.
-- Confirm the production email-provider workflow before presenting normal
-  email/password registration and recovery as fully operational online.
+- The Resend HTTPS production email integration is implemented, but Railway
+  still needs the sealed API key and verified-domain sender followed by live
+  confirmation, resend, and recovery smoke evidence before normal
+  email/password registration is presented as fully operational online.
 - Resolve or explicitly accept the open Railway runtime/migration database
   credential-isolation decision recorded in the production runbook and
   independent Review 79.

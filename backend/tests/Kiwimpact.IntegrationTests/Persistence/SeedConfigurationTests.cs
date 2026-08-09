@@ -1325,6 +1325,10 @@ internal sealed class NonDevelopmentWebApplicationFactory
             {
                 ["CompletionCodes:HmacKey"] = Convert.ToBase64String(
                     Enumerable.Range(1, 32).Select(value => (byte)value).ToArray()),
+                // These tests isolate production seed behavior, not account
+                // email delivery. Keep the unrelated confirmation gate off.
+                ["Auth:RequireConfirmedEmail"] = "false",
+                ["Email:Enabled"] = "false",
             };
             foreach (var item in _config)
                 values[item.Key] = item.Value;
