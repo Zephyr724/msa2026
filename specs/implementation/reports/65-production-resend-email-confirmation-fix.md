@@ -80,7 +80,7 @@ preserved and are not claimed as this task's implementation.
 | Corrected sender/link unit-test filter | Passed: 23 tests |
 | Corrected queue, Production provider, and HTTPS-origin integration filter | Passed: 6 tests |
 | `docker compose config --quiet` | Passed with no output after Compose/Mailpit correction |
-| `dotnet build Kiwimpact.slnx` | Passed: 0 warnings, 0 errors |
+| `dotnet build Kiwimpact.slnx` | Final source build passed: 0 errors; reported 5 pre-existing EF1002 warnings in unrelated integration-test SQL. An earlier incremental correction build reported 0 warnings, 0 errors. |
 | `dotnet test tests/Kiwimpact.UnitTests/Kiwimpact.UnitTests.csproj --no-build` | Final correction pass: 337 tests |
 | `dotnet test tests/Kiwimpact.IntegrationTests/Kiwimpact.IntegrationTests.csproj --no-build` | Final correction pass: 357 tests |
 | `git diff --check` | Passed during final commit preparation |
